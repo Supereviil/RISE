@@ -105,8 +105,8 @@ remain candidates only.
 
 | Kind | Behaviour | Confirmed maxima / notes |
 | --- | --- | --- |
-| Gathering tools (axes, pickaxes) | real durability bar | `wep.stoneaxe` = 20.0; `wep.ironaxe` = 60.0; `wep.titaniumaxe` = 100.0 |
-| Melee (top-tier) | real durability bar | `wep.katana` ≈ 200.0 (new top-tier melee class) |
+| Gathering tools (axes, pickaxes, shovel, torch) | real durability bar | `wep.stoneaxe` = 20; `wep.ironaxe` = 60 (open: corpus 70 — see durability audit); `wep.titaniumaxe` = 100; `wep.fact.axe` = 70; `wep.fact.pickaxe` = 30; `wep.titaniumpickaxe` = 150; `wep.shovel` = 50; `wep.torch` = 10 |
+| Melee (top-tier) | real durability bar | `wep.katana` = 200; `wep.titaniummachete` = 450 |
 | Ranged / combat (`wep.piratepistol`, `wep.bow`, `wep.arbalete`, `wep.medievalrifle`) | dummy durability float | Condition stays `1.0` across every sample regardless of use |
 | Clothing (uniform / strong / leather / wool / radsuit) | **true 0–100 durability** (CONFIRMED dynamic wear) | freshly equipped = 100; worn sample: uniform shoes = **59.0** |
 | Special-variant (`wep.flameclawclub`) | **not durability** | Condition holds a variant-specific effect float; flagged `SpecialVariant` in `RISE.ItemDB` until more samples decode it |
@@ -468,9 +468,7 @@ shows infection active (`idx@0x004 = 4`), which is consistent with per-island pl
 state but is **not** the documented cure pair. Reconfirm on one explicit suffix if
 promoting related trailer fields further.
 
-On disk the editor treats the 8-byte severity+pad block as present when
-`InfectionActive ≠ 0` (and presence-tracks write-back so uninfected round-trips stay
-byte-identical). Model fields always exist and default to `False` / `0.0`.
+On disk a recognized active infection is `TrailPost` `01 00 04 00 00 00`, then the severity float, then four zero bytes. A medkit cure in the later fixtures omits those eight bytes and sets all six `TrailPost` bytes to zero. The editor follows that pair: `TryApplyInfection` writes the active layout, `TryClearInfection` writes the cured layout, and `TrySetInfectionSeverity` changes only the float. `InfectionBlockOnDisk` is the loaded-or-applied flag. A nonzero severity without that flag does not add a block. An unrecognized trailer is not rewritten into this layout.
 
 #### Why infected saves originally failed to open (`Implausible effect count 2560`)
 
